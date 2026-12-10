@@ -186,3 +186,18 @@
     }
   ]
 }
+- Integrate KMS with CloudTrail and Verify:
+  ```ps1
+  # update cloudtrail to use our customer managed key instead of SSE-S3.
+  aws cloudtrail update-trail `
+      --name $Trailname `
+      --kms-key-id $KmsKeyArn `
+      --region $Region
+
+  # Verify
+  aws cloudtrail describe-trails `
+      --trail-name-list $TrailName `
+      --region $Region
+  ```
+
+  ## Phase 3: S3 Data Protection 
