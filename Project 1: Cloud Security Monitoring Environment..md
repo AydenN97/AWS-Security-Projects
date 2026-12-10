@@ -1,8 +1,14 @@
 
 # Project 1: Cloud Security Monitoring 
 
+***Purpose***: Hands-on project to prepare for AWS Security Specialty Certification. 
+
+
 * Tasks completed through both the AWS CLI and Management console.
 * **Environment**: PowerShell.
+
+*Notes:*
+- **Set up aws cli auto prompt:** $Env:AWS_CLI_AUTO_PROMPT="on-partial"
 
 
 ## Architecture Diagram 
@@ -12,15 +18,15 @@
 ***Components and Services Included***
 - CloudTrail
 - S3
+- AWS KMS
 
 
 
 
 
+## Phase 1: CloudTrail Configuration 
 
-## Phase 1
-
-- Create S3 Bucket for CloudTrail logs to be stored
+- Created S3 Bucket for CloudTrail logs to be stored:
   ```ps1
    aws s3api create-bucket `
      --bucket aws-secmon-logs `
@@ -31,7 +37,7 @@
 <img width="498" height="63" alt="image" src="https://github.com/user-attachments/assets/333ed7e2-db13-4881-a964-ffa6ad7a5ffc" />
 
 
-- Create the CloudTrail trail (enabled multi-region trail and log-file validation for cross region coverage and integrity validation of log files)
+- Created the CloudTrail trail: (enabled multi-region trail and log-file validation for cross region coverage and integrity validation of log files)
   ```ps1
   aws cloudtrail create-trail `
       --name aws-secmon-trail `
@@ -41,3 +47,34 @@
   ```
   - Set the created bucket 'aws-secmon-logs' as the destination bucket while including the permissions needed for Cloudtrail to put objects in the bucket by using a `bucket policy`.
 
+- Configuring CloudTrail Trail to capture both read and write management events:
+  ```ps1
+  aws cloudtrail put-event-selectors `
+      --trail-name aws-secmon-trail `
+      --event-selectors '[{"ReadWriteType":"All","IncludeManagementEvents":true}]' `
+      --region us-east-2
+  ```
+
+## Phase 2: AWS KMS and S3 Data Protection
+
+**Description**: We want to secure our bucket using centralized key management with AMS, specifically a customer managed key. We will be able to encrypt the CloudTrail log storage. Our encryption key will be managed by us rather than AWS as is the case if we use SS3-S3 (default) encryption. Only users who have the adequate KMS permissions will be able to decrypt and read any objects in our S3 Bucket which contains our Cloudtrail logs. 
+
+- Set up environment variables:
+  ```ps1
+  $AccountID = aws sts get-caller-identity `
+      --query Account `
+      --output text
+
+  $TrailName = "aws-secmon-trail"
+
+  $BucketName = "aws-secmon-logs-$AccountID-us-east-2"
+
+  $KmsAlias = "alias/aws-secmon-key"
+
+  $AccountID
+  $BucketName
+  $TrailName
+  ```
+- Create a customer-managed KMS key
+  ```ps1
+  aws kms create-key 
