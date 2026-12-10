@@ -75,6 +75,114 @@
   $BucketName
   $TrailName
   ```
-- Create a customer-managed KMS key
+- Create a customer-managed KMS key:
   ```ps1
-  aws kms create-key 
+  aws kms create-key `
+    --description "Encryption key for AWS Security Monitoring CloudTrail logs" `
+    --key-usage ENCRYPT_DECRYPT `
+    --origin AWS_KMS `
+    --region us-east-2
+  ```
+  - Save key ID to environment variable:
+  ```ps1
+  aws kms describe-key `
+      --describe-key
+      --key-id <keyID>
+      --query KeyMetdata.KeyId
+      --output text
+  ```
+   - Created a key alias for our customer-managed KMS key:
+   ```
+   I did this through the management console.
+   ```
+   - Enabling automatic key rotation 
+   ```ps1
+   aws kms enable-key-rotation `
+    --key-id $KmsKeyId `
+    --region us-east-2
+   ```
+   <img width="227" height="27" alt="image" src="https://github.com/user-attachments/assets/40fffe38-37e7-494b-bbb0-d35acebb1765" />
+
+- KMS Key Policies and Integrating CloudTrail:
+  ```
+  Purpose: Allow CloudTrail to encrypt the cloudtrail files it delivers to our s3 bucket. Will need to specify in the KMS key    policy.
+  ```
+  We generate the right permissions within the policy by specifying CloudTrail as a service principal and grant the neccessary permissions
+  ```
+  kms:GenerateDataKey*
+  kms:DescribeKey
+  kms:Decrypt
+  kms:ReEncryptFrom
+  ```
+  POLP: Principal of Least Privileges Implementation  
+  ```
+  Restrict CloudTrail Encryption Permission
+  1. aws:SourceArn: identifies only our ARN of our trail.
+  2. kms:EncryptContext:aws:cloudtrail:arn  restrict to trails only in our account.
+  ```
+
+  Completed Policy:
+  ```
+  {
+  "Version": "2012-10-17",
+  "Id": "key-default-1",
+  "Statement": [
+    {
+      "Sid": "Enable IAM User Permissions",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<AccountARN>:root"
+      },
+      "Action": "kms:*",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AllowCloudTrailEncryptLogs",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+      },
+      "Action": "kms:GenerateDataKey*",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceArn": "arn:aws:cloudtrail:us-east-2:<AccountARN>:trail/aws-secmon-trail"
+        },
+        "StringLike": {
+          "kms:EncryptionContext:aws:cloudtrail:arn": "arn:aws:cloudtrail:*:<AccountARN>:trail/*"
+        }
+      }
+    },
+    {
+      "Sid": "AllowCloudTrailDescribeKey",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+      },
+      "Action": "kms:DescribeKey",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceArn": "arn:aws:cloudtrail:us-east-2:<AccountARN>:trail/aws-secmon-trail"
+        }
+      }
+    },
+    {
+      "Sid": "AllowAccountDecryptCloudTrailLogs",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<AccountARN>:root"
+      },
+      "Action": [
+        "kms:Decrypt",
+        "kms:ReEncryptFrom"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "Null": {
+          "kms:EncryptionContext:aws:cloudtrail:arn": "false"
+        }
+      }
+    }
+  ]
+}
