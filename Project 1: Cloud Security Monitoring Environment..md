@@ -200,4 +200,18 @@
       --region $Region
   ```
 
-  ## Phase 3: S3 Data Protection 
+  ## Phase 3: S3 Data Protection
+  
+  - Checking current configurations for our S3 Bucket and the CloudTrail trail.
+
+  - Apply SSE-KMS Encryption using our customer-managed key
+  ```
+   I performed this through the management console by getting the key's ARN: arn:aws:kms:us-east-2:<ACCOUNT_ID>:key/<KEY_ID>
+  ```
+  - Verifying the configuration
+  ```ps1
+  aws s3api get-bucket-encryption `
+    --bucket $BucketName `
+    --region $Region
+  ```
+  
