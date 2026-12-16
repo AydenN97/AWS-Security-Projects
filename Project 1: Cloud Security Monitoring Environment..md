@@ -214,4 +214,8 @@
     --bucket $BucketName `
     --region $Region
   ```
-  
+  - Ensure our bucket-policy has the right permissions allowed and denied
+    <img width="650" height="96" alt="image" src="https://github.com/user-attachments/assets/f42de92c-3fa0-4219-b28d-eefc5cf74164" />
+   
+    
+
