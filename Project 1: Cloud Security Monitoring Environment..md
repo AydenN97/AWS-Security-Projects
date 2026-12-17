@@ -1,5 +1,6 @@
 # Project 1: AWS Cloud Security Monitoring Environment
 
+
 ## Project Overview
 
 **Purpose:** Develop a hands-on AWS cloud security monitoring environment to strengthen practical cloud security skills and prepare for the AWS Certified Security – Specialty certification.
@@ -429,5 +430,5 @@ This operation requires the appropriate S3 permissions, including `s3:BypassGove
 
 
 
-### 3.8 
+### 3.8 Audit-log Access Controls
 
