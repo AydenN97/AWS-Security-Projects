@@ -1,5 +1,7 @@
 # Project 1: AWS Cloud Security Monitoring Environment
 
+<badge>IN PROGRESS</badge>
+
 
 ## Project Overview
 
