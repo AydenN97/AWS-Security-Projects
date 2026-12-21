@@ -430,7 +430,22 @@ aws s3api delete-object `
 This operation requires the appropriate S3 permissions, including `s3:BypassGovernanceRetention`.
 
 
+### 3.8 Strengthen S3 audit-log access controls
+
+We will create a policy for our S3 Bucket that will prevent an administrator from changing the bucket policy or bucket settings. 
+
+The following APIs will need to be restricted:
+| API Action | Security Objective |
+|---|---|
+| s3:DeleteObject | Restrict Deletion Markers |
+| s3:DeleteObjectVersion | Restrict permenanent Deletion version |
+| s3:PutBucketPolicy | Prevent unauthorized bucket policy changes |
+| s3:PutBucketObjectLockConfiguration | Prevent changes to object lock configuration |
+| s3:PutObjectRetention | Restrict changes to object retention |
+| s3:ByPassGovernanceRetention | Restrict Retention Bypass |
+
+My policy should restrict all principals but mine that I used for projects from performing the actions listed above.
 
 
-### 3.8 Audit-log Access Controls
+
 
